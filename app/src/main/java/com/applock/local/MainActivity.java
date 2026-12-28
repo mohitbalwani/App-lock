@@ -1,5 +1,6 @@
 package com.applock.local;
 
+import android.Manifest;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.content.Context;
@@ -8,6 +9,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -35,6 +37,7 @@ import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final String TAG = "AppLockActivity";
+    private static final int REQUEST_NOTIFICATIONS = 1;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean authenticated;
     private boolean active;
@@ -128,6 +131,10 @@ public final class MainActivity extends Activity {
         root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         list.setEmptyView(empty);
         setScreenContent(root);
+        if (enabled) {
+            BackgroundProtectionService.start(this);
+            requestNotificationPermission();
+        }
         worker.execute(() -> {
             try {
                 List<AppEntry> apps = findApps();
@@ -141,6 +148,30 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> empty.setText(R.string.apps_error));
             }
         });
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        android.content.SharedPreferences settings = getSharedPreferences("background_settings", MODE_PRIVATE);
+        if (settings.getBoolean("notification_requested", false)) return;
+        if (!settings.edit().putBoolean("notification_requested", true).commit()) {
+            Log.e(TAG, "Could not save notification permission state");
+            Toast.makeText(this, R.string.background_start_error, Toast.LENGTH_LONG).show();
+            return;
+        }
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATIONS && grantResults.length > 0
+                && grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, R.string.notification_permission_denied, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void setScreenContent(View view) {

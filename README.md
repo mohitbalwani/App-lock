@@ -11,6 +11,8 @@ An offline Android app for password-protecting selected launchable apps. It has 
 5. On MIUI, allow App Lock to autostart and set its battery use to unrestricted/no restrictions. MIUI settings names may differ by version.
 6. Open a selected app and verify that the PIN prompt appears. Try leaving and returning to it and switching the screen off and on.
 
+When accessibility protection is enabled, App Lock uses a foreground service and an ongoing notification to help it stay available after you leave or swipe away the app. On Android 13 or later, allow notifications to see the status in the notification shade. The notification does not guarantee that the accessibility service is connected: test a selected app after swiping App Lock away. Turning off the accessibility service stops background protection. MIUI can still stop the app despite these settings; if that happens, reopen App Lock and re-enable its accessibility service.
+
 When updating from the earlier password-based version, install the new APK without uninstalling the old app. Enter your existing password once, then set and confirm your new PIN. Your selected apps remain unchanged.
 
 A four-digit PIN is easier to guess than a strong password. PIN verification remains intentionally resource-intensive, so opening an app may still take a moment after the fourth digit.

@@ -43,9 +43,13 @@ public final class LockService extends AccessibilityService {
         windows = (WindowManager) getSystemService(WINDOW_SERVICE);
         lockedApps = new LockedApps(this);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(screenReceiver, filter);
-        receiverRegistered = true;
+        if (!receiverRegistered) {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenReceiver, filter);
+            receiverRegistered = true;
+        }
+        // Android 12+ restricts background starts; MainActivity starts it while visible instead.
+        if (Build.VERSION.SDK_INT < 31) BackgroundProtectionService.start(this);
     }
 
     @Override

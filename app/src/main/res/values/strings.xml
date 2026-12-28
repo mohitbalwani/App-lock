@@ -35,4 +35,10 @@
     <string name="lock_app">Lock %1$s</string>
     <string name="selection_error">Could not save your selection.</string>
     <string name="overlay_error">App Lock could not display protection. Open App Lock and check its permissions.</string>
+    <string name="background_channel">Background protection</string>
+    <string name="background_notification_title">App Lock background service</string>
+    <string name="background_notification_text">Open App Lock to check accessibility protection.</string>
+    <string name="background_service_subtype">Keeps the user-enabled app lock accessibility service available in the background.</string>
+    <string name="background_start_error">Could not start background protection. Check App Lock permissions and battery settings.</string>
+    <string name="notification_permission_denied">Allow App Lock notifications in system settings to see its background status.</string>
 </resources>
