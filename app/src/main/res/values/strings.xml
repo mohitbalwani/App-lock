@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">App Lock</string>
+    <string name="service_name">App Lock protection</string>
+    <string name="service_description">Detects which app is open so App Lock can cover the apps you select. It does not collect screen content.</string>
+    <string name="set_password">Set your password</string>
+    <string name="unlock_settings">Unlock App Lock</string>
+    <string name="app_locked">App locked</string>
+    <string name="password_setup_help">Choose a password with at least 8 characters. If you forget it, you must clear the app\'s data and set it up again.</string>
+    <string name="password_unlock_help">Enter your App Lock password to continue.</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="save_password">Save password</string>
+    <string name="unlock">Unlock</string>
+    <string name="password_too_short">Use at least 8 characters.</string>
+    <string name="password_mismatch">Passwords do not match.</string>
+    <string name="checking">Checking…</string>
+    <string name="password_error">Could not check or save the password. Try again.</string>
+    <string name="password_wait">Too many attempts. Wait 30 seconds, then try again.</string>
+    <string name="password_incorrect">Incorrect password.</string>
+    <string name="service_enabled">Accessibility is enabled. Choose the apps to lock.</string>
+    <string name="service_disabled">Protection is off. Enable the accessibility service to lock apps.</string>
+    <string name="enable_protection">Enable protection</string>
+    <string name="miui_note">MIUI: allow autostart and remove battery restrictions for App Lock. Protection stops if the service is disabled, the app is force-stopped, or it is uninstalled.</string>
+    <string name="apps">Apps</string>
+    <string name="loading_apps">Loading apps…</string>
+    <string name="no_apps">No launchable apps found.</string>
+    <string name="apps_error">Could not load apps. Reopen App Lock and try again.</string>
+    <string name="lock_app">Lock %1$s</string>
+    <string name="selection_error">Could not save your selection.</string>
+    <string name="overlay_error">App Lock could not display protection. Open App Lock and check its permissions.</string>
+</resources>

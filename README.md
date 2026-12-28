@@ -1,0 +1,22 @@
+# App Lock
+
+An offline Android app for password-protecting selected launchable apps. It has no ads, account, analytics, or internet permission.
+
+## Install and set up
+
+1. Install the APK on an Android 8.0 or newer phone and open App Lock.
+2. Set a password of at least eight characters. Keep it somewhere safe: there is no password recovery. Clearing App Lock's data removes the password and all selections.
+3. Select **Enable protection** and enable **App Lock protection** in Android's accessibility settings. The service uses window information to detect the current app; it does not read or store screen content.
+4. Return to App Lock, unlock it, and select the apps to protect.
+5. On MIUI, allow App Lock to autostart and set its battery use to unrestricted/no restrictions. MIUI settings names may differ by version.
+6. Open a selected app and verify that the password prompt appears. Try leaving and returning to it and switching the screen off and on.
+
+Android may also require allowing installation from the app used to open the APK. On some MIUI versions, additional background pop-up permissions may be needed. Check accessibility and battery settings again if protection stops working.
+
+## Protection limits
+
+App Lock uses an accessibility overlay, not encryption or Android's device lock. Android may briefly show the target app before the overlay appears, and behavior varies with the device, multi-window mode, keyboards, and system dialogs. Protection cannot prevent someone from force-stopping or uninstalling App Lock, disabling its accessibility service, or clearing its data. It is not a substitute for a strong device screen lock. Verify it works on your phone before relying on it.
+
+## Build
+
+Use Android Studio with JDK 17, Android SDK Platform 35, and Build Tools 35.0.0. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Keep the debug signing key used to build it: an APK signed with a different key cannot update it without uninstalling and resetting the app.
