@@ -5,11 +5,15 @@ An offline Android app for password-protecting selected launchable apps. It has 
 ## Install and set up
 
 1. Install the APK on an Android 8.0 or newer phone and open App Lock.
-2. Set a password of at least eight characters. Keep it somewhere safe: there is no password recovery. Clearing App Lock's data removes the password and all selections.
+2. Set and confirm a four-digit PIN. Keep it somewhere safe: there is no PIN recovery. Clearing App Lock's data removes the PIN and all selections.
 3. Select **Enable protection** and enable **App Lock protection** in Android's accessibility settings. The service uses window information to detect the current app; it does not read or store screen content.
-4. Return to App Lock, unlock it, and select the apps to protect.
+4. Return to App Lock, unlock it with the PIN, and select the apps to protect. The PIN is submitted automatically after the fourth digit.
 5. On MIUI, allow App Lock to autostart and set its battery use to unrestricted/no restrictions. MIUI settings names may differ by version.
-6. Open a selected app and verify that the password prompt appears. Try leaving and returning to it and switching the screen off and on.
+6. Open a selected app and verify that the PIN prompt appears. Try leaving and returning to it and switching the screen off and on.
+
+When updating from the earlier password-based version, install the new APK without uninstalling the old app. Enter your existing password once, then set and confirm your new PIN. Your selected apps remain unchanged.
+
+A four-digit PIN is easier to guess than a strong password. PIN verification remains intentionally resource-intensive, so opening an app may still take a moment after the fourth digit.
 
 Android may also require allowing installation from the app used to open the APK. On some MIUI versions, additional background pop-up permissions may be needed. Check accessibility and battery settings again if protection stops working.
 

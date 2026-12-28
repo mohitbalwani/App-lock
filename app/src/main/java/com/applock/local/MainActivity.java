@@ -72,7 +72,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.addView(new AuthView(this, setup,
-                getString(setup ? R.string.set_password : R.string.unlock_settings), () -> {
+                getString(setup ? R.string.set_pin_title : R.string.unlock_settings), () -> {
             if (!active) return;
             authenticated = true;
             showHome();

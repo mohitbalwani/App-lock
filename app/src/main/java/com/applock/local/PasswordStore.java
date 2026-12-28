@@ -2,9 +2,9 @@ package com.applock.local;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Base64;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
+import java.util.Base64;
 
 final class PasswordStore {
     enum Result { MATCH, WRONG, WAIT }
@@ -15,24 +15,39 @@ final class PasswordStore {
     private final SharedPreferences preferences;
 
     PasswordStore(Context context) {
-        preferences = context.getApplicationContext().getSharedPreferences("lock", Context.MODE_PRIVATE);
+        this(context.getApplicationContext().getSharedPreferences("lock", Context.MODE_PRIVATE));
+    }
+
+    PasswordStore(SharedPreferences preferences) {
+        this.preferences = preferences;
     }
 
     boolean isSet() {
-        return preferences.contains("password_hash") || preferences.contains("password_salt");
+        return preferences.contains("password_hash") || preferences.contains("password_salt")
+                || preferences.contains("numeric_pin");
     }
 
-    void set(char[] password) throws GeneralSecurityException {
+    boolean isPin() {
+        return preferences.getBoolean("numeric_pin", false);
+    }
+
+    void setPin(char[] pin, boolean migrating) throws GeneralSecurityException {
         synchronized (LOCK) {
-            if (isSet()) {
-                throw new IllegalStateException("A password is already set.");
+            if (!PinEntry.isValidPin(pin)) {
+                throw new IllegalArgumentException("The PIN must contain exactly four digits.");
+            }
+            if (migrating ? !isSet() || isPin() : isSet()) {
+                throw new IllegalStateException("Credential state changed.");
             }
             byte[] salt = PasswordHash.newSalt();
-            byte[] hash = PasswordHash.derive(password, salt);
+            byte[] hash = PasswordHash.derive(pin, salt);
             try {
                 boolean saved = preferences.edit()
-                        .putString("password_salt", Base64.encodeToString(salt, Base64.NO_WRAP))
-                        .putString("password_hash", Base64.encodeToString(hash, Base64.NO_WRAP))
+                        .putString("password_salt", Base64.getEncoder().encodeToString(salt))
+                        .putString("password_hash", Base64.getEncoder().encodeToString(hash))
+                        .putBoolean("numeric_pin", true)
+                        .remove("failures")
+                        .remove("wait_until")
                         .commit();
                 if (!saved) throw new IllegalStateException("Could not save the password.");
             } finally {
@@ -48,8 +63,11 @@ final class PasswordStore {
             String salt = preferences.getString("password_salt", null);
             String hash = preferences.getString("password_hash", null);
             if (salt == null || hash == null) throw new IllegalStateException("Password is not set.");
-            boolean matches = PasswordHash.matches(password, Base64.decode(salt, Base64.NO_WRAP),
-                    Base64.decode(hash, Base64.NO_WRAP));
+            boolean matches = PasswordHash.matches(password, Base64.getDecoder().decode(salt),
+                    Base64.getDecoder().decode(hash));
+            if (matches && !preferences.contains("failures") && !preferences.contains("wait_until")) {
+                return Result.MATCH;
+            }
             SharedPreferences.Editor edit = preferences.edit();
             if (matches) {
                 edit.remove("failures").remove("wait_until");
