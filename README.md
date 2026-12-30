@@ -19,7 +19,7 @@ When accessibility protection is enabled, App Lock uses a foreground service and
 
 When updating from the earlier password-based version, install the new APK without uninstalling the old app. Enter your existing password once, then set and confirm your new PIN. Your selected apps remain unchanged.
 
-A four-digit PIN is easier to guess than a strong password. PIN verification remains intentionally resource-intensive, so opening an app may still take a moment after the fourth digit.
+A four-digit PIN is easier to guess than a strong password. App Lock limits guessing by pausing for 30 seconds after five wrong attempts, and keeps PIN verification light so that apps open quickly. After updating from a version with slower verification, the first correct PIN entry still takes a moment; later ones are fast.
 
 Android may also require allowing installation from the app used to open the APK. On some MIUI versions, additional background pop-up permissions may be needed. Check accessibility and battery settings again if protection stops working.
 

@@ -39,20 +39,26 @@ final class PasswordStore {
             if (migrating ? !isSet() || isPin() : isSet()) {
                 throw new IllegalStateException("Credential state changed.");
             }
-            byte[] salt = PasswordHash.newSalt();
-            byte[] hash = PasswordHash.derive(pin, salt);
-            try {
-                boolean saved = preferences.edit()
-                        .putString("password_salt", Base64.getEncoder().encodeToString(salt))
-                        .putString("password_hash", Base64.getEncoder().encodeToString(hash))
-                        .putBoolean("numeric_pin", true)
-                        .remove("failures")
-                        .remove("wait_until")
-                        .commit();
-                if (!saved) throw new IllegalStateException("Could not save the password.");
-            } finally {
-                Arrays.fill(hash, (byte) 0);
-            }
+            SharedPreferences.Editor edit = preferences.edit()
+                    .putBoolean("numeric_pin", true)
+                    .remove("failures")
+                    .remove("wait_until");
+            putPinHash(edit, pin);
+            if (!edit.commit()) throw new IllegalStateException("Could not save the password.");
+        }
+    }
+
+    /** Adds the salt, hash and cost to one edit, so they are always saved together. */
+    private static void putPinHash(SharedPreferences.Editor edit, char[] pin)
+            throws GeneralSecurityException {
+        byte[] salt = PasswordHash.newSalt();
+        byte[] hash = PasswordHash.derive(pin, salt, PasswordHash.PIN_ITERATIONS);
+        try {
+            edit.putString("password_salt", Base64.getEncoder().encodeToString(salt))
+                    .putString("password_hash", Base64.getEncoder().encodeToString(hash))
+                    .putInt("hash_iterations", PasswordHash.PIN_ITERATIONS);
+        } finally {
+            Arrays.fill(hash, (byte) 0);
         }
     }
 
@@ -63,14 +69,19 @@ final class PasswordStore {
             String salt = preferences.getString("password_salt", null);
             String hash = preferences.getString("password_hash", null);
             if (salt == null || hash == null) throw new IllegalStateException("Password is not set.");
+            int iterations = preferences.getInt("hash_iterations", PasswordHash.LEGACY_ITERATIONS);
             boolean matches = PasswordHash.matches(password, Base64.getDecoder().decode(salt),
-                    Base64.getDecoder().decode(hash));
-            if (matches && !preferences.contains("failures") && !preferences.contains("wait_until")) {
-                return Result.MATCH;
-            }
+                    iterations, Base64.getDecoder().decode(hash));
+            // Rehash-on-login pattern: the PIN is only known here, so an older, slow PIN hash is
+            // replaced now without asking for a new PIN. Text passwords keep their stronger hash.
+            boolean upgrade = matches && isPin() && iterations != PasswordHash.PIN_ITERATIONS;
+            boolean clearFailures = matches
+                    && (preferences.contains("failures") || preferences.contains("wait_until"));
+            if (matches && !upgrade && !clearFailures) return Result.MATCH;
             SharedPreferences.Editor edit = preferences.edit();
             if (matches) {
                 edit.remove("failures").remove("wait_until");
+                if (upgrade) putPinHash(edit, password);
             } else {
                 int failures = preferences.getInt("failures", 0) + 1;
                 if (failures >= MAX_FAILURES) {
@@ -79,7 +90,10 @@ final class PasswordStore {
                     edit.putInt("failures", failures);
                 }
             }
-            if (!edit.commit()) throw new IllegalStateException("Could not save login state.");
+            // The upgrade is only an optimization, so failing to save it must not block a correct PIN.
+            if (!edit.commit() && (!matches || clearFailures)) {
+                throw new IllegalStateException("Could not save login state.");
+            }
             return matches ? Result.MATCH : Result.WRONG;
         }
     }

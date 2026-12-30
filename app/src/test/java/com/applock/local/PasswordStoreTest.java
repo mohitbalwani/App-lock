@@ -18,11 +18,10 @@ public class PasswordStoreTest {
     @Test
     public void migratesVerifiedLegacyPasswordWithoutLosingSelectedApps() throws Exception {
         MemoryPreferences preferences = new MemoryPreferences();
-        byte[] salt = PasswordHash.newSalt();
         char[] original = "legacy password".toCharArray();
+        saveLegacyHash(preferences, original);
+        String originalHash = preferences.getString("password_hash", null);
         preferences.edit()
-                .putString("password_salt", Base64.getEncoder().encodeToString(salt))
-                .putString("password_hash", Base64.getEncoder().encodeToString(PasswordHash.derive(original, salt)))
                 .putStringSet("apps", Collections.singleton("com.example.app"))
                 .commit();
         PasswordStore store = new PasswordStore(preferences);
@@ -30,6 +29,7 @@ public class PasswordStoreTest {
         assertTrue(store.isSet());
         assertFalse(store.isPin());
         assertEquals(PasswordStore.Result.MATCH, store.verify(original));
+        assertEquals(originalHash, preferences.getString("password_hash", null));
         store.setPin("0123".toCharArray(), true);
 
         assertTrue(store.isPin());
@@ -70,6 +70,38 @@ public class PasswordStoreTest {
         assertEquals(PasswordStore.Result.MATCH, store.verify("1234".toCharArray()));
         assertEquals(PasswordStore.Result.WRONG, store.verify("0000".toCharArray()));
         assertEquals(PasswordStore.Result.MATCH, store.verify("1234".toCharArray()));
+    }
+
+    @Test
+    public void correctPinReplacesSlowHashAndKeepsWorking() throws Exception {
+        MemoryPreferences preferences = new MemoryPreferences();
+        saveLegacyHash(preferences, "1234".toCharArray());
+        preferences.edit().putBoolean("numeric_pin", true).commit();
+        String slowHash = preferences.getString("password_hash", null);
+        PasswordStore store = new PasswordStore(preferences);
+
+        assertEquals(PasswordStore.Result.WRONG, store.verify("0000".toCharArray()));
+        assertEquals(slowHash, preferences.getString("password_hash", null));
+        assertFalse(preferences.contains("hash_iterations"));
+
+        assertEquals(PasswordStore.Result.MATCH, store.verify("1234".toCharArray()));
+        assertEquals(PasswordHash.PIN_ITERATIONS, preferences.getInt("hash_iterations", 0));
+        assertFalse(preferences.contains("failures"));
+        String fastHash = preferences.getString("password_hash", null);
+
+        assertEquals(PasswordStore.Result.WRONG, store.verify("0000".toCharArray()));
+        assertEquals(PasswordStore.Result.MATCH, store.verify("1234".toCharArray()));
+        assertEquals(fastHash, preferences.getString("password_hash", null));
+    }
+
+    /** Writes the format used before the iteration count was stored. */
+    private static void saveLegacyHash(SharedPreferences preferences, char[] password) throws Exception {
+        byte[] salt = PasswordHash.newSalt();
+        byte[] hash = PasswordHash.derive(password, salt, PasswordHash.LEGACY_ITERATIONS);
+        preferences.edit()
+                .putString("password_salt", Base64.getEncoder().encodeToString(salt))
+                .putString("password_hash", Base64.getEncoder().encodeToString(hash))
+                .commit();
     }
 
     private static final class MemoryPreferences implements SharedPreferences {
