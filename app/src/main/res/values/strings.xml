@@ -4,6 +4,8 @@
     <string name="service_description">Detects which app is open so App Lock can cover the apps you select. It does not collect screen content.</string>
     <string name="unlock_settings">Unlock App Lock</string>
     <string name="app_locked">App locked</string>
+    <string name="close_lock">Close</string>
+    <string name="open_notifications">Notifications</string>
     <string name="password">Password</string>
     <string name="password_error">Could not check or save the password. Try again.</string>
     <string name="password_wait">Too many attempts. Wait 30 seconds, then try again.</string>

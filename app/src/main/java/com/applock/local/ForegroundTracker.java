@@ -47,6 +47,13 @@ final class ForegroundTracker {
         return current;
     }
 
+    /** The user left without unlocking. Forgetting the app makes its next appearance lock again. */
+    void dismiss() {
+        current = null;
+        unlocked = null;
+        showing = false;
+    }
+
     void overlayFailed() {
         showing = false;
         unlocked = null;

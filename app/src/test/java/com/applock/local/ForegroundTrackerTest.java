@@ -43,4 +43,14 @@ public class ForegroundTrackerTest {
         assertEquals(ForegroundTracker.Action.SHOW, tracker.screenOff(true));
         assertFalse(tracker.unlock("other"));
     }
+
+    @Test
+    public void dismissingWithoutUnlockingLocksTheSameAppAgain() {
+        ForegroundTracker tracker = new ForegroundTracker();
+        tracker.onForeground("chat", true);
+        tracker.dismiss();
+        assertFalse(tracker.unlock("chat"));
+        assertEquals(ForegroundTracker.Action.NONE, tracker.onForeground("home", false));
+        assertEquals(ForegroundTracker.Action.SHOW, tracker.onForeground("chat", true));
+    }
 }
